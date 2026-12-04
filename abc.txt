@@ -1,0 +1,67 @@
+const express=require('express');
+const config=require('config');
+const mysql2=require('mysql2');
+const cors=require('cors');
+
+const app=express();
+app.use(express.json());
+app.use(cors());
+
+const connectiondetails=config.get("connectiondetails");
+const applicationport=config.get("applicationport");
+
+const Executequery=(queryText,request,response)=>{
+
+    var connection=mysql2.createConnection(connectiondetails);
+
+    connection.query(queryText,(error,result)=>{
+
+        if(error == null){
+            response.status(200).send(result);
+        }
+        else{
+            response.status(500).send(error);
+        }
+
+        connection.end();
+    })
+}
+
+
+app.get("/emps",(request,response)=>{
+
+    var queryText=`select * from Emp`;
+    Executequery(queryText,request,response);
+
+})
+
+app.post("/emps",(request,response)=>{
+
+    var queryText=`insert into Emp(Name,Address) value
+    ('${request.body.Name}','${request.body.Address}')`;
+    Executequery(queryText,request,response);
+
+})
+
+app.put("/emps/:No",(request,response)=>{
+    
+    var No=request.params.No;
+    var Name=request.body.Name;
+    var Address=request.body.Address;
+
+    var queryText=`update Emp set Name='${Name}',
+     Address='${Address}' where No='${No}'`;
+    Executequery(queryText,request,response);
+
+})
+
+app.delete("/emps/:No",(request,response)=>{
+
+    var queryText=`delete from Emp where No='${request.params.No}'`;
+    Executequery(queryText,request,response);
+
+})
+
+app.listen(applicationport, ()=>{
+    console.log("server is running on " + applicationport);
+})
